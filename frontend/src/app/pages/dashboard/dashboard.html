@@ -1,0 +1,120 @@
+<section class="section">
+  <div class="container is-fluid">
+    
+    <!-- Encabezado -->
+    <div class="level mb-5">
+      <div class="level-left">
+        <div class="level-item">
+          <div>
+            <h1 class="title">Dashboard de Recibos</h1>
+            <p class="subtitle is-6 has-text-grey-light">Bienvenido, <strong class="has-text-warning">{{ nombreUsuario }}</strong></p>
+          </div>
+        </div>
+      </div>
+      <div class="level-right">
+        <div class="level-item" *ngIf="esAdmin">
+          <a routerLink="/nuevo-recibo" class="button is-primary">+ Nuevo Recibo</a>
+        </div>
+        <div class="level-item">
+          <a routerLink="/historial" class="button is-info is-light">Ver Historial</a>
+        </div>
+        <div class="level-item">
+          <button class="button is-danger is-light" (click)="cerrarSesion()">Cerrar Sesión</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Fila de KPIs -->
+    <div class="columns is-variable is-4 mb-5">
+      <!-- Tarjeta Total -->
+      <div class="column is-4">
+        <div class="box kpi-box" style="border-left: 5px solid #58355E;">
+          <p class="heading has-text-grey-light">TOTAL PAGADO ({{ periodoActual }})</p>
+          <p class="title has-text-white">${{ totalMesActual | number }}</p>
+        </div>
+      </div>
+      <!-- Tarjetas de Consumos -->
+      <div class="column is-8">
+        <div class="columns is-variable is-4">
+          <div class="column is-4">
+            <div class="box kpi-box" style="border-left: 5px solid #F7D002;">
+              <p class="heading has-text-grey-light">LUZ</p>
+              <p class="title has-text-white is-4">{{ consumosMes.luz || 0 }} kWh</p>
+            </div>
+          </div>
+          <div class="column is-4">
+            <div class="box kpi-box" style="border-left: 5px solid #EC0B43;">
+              <p class="heading has-text-grey-light">AGUA</p>
+              <p class="title has-text-white is-4">{{ consumosMes.agua || 0 }} m³</p>
+            </div>
+          </div>
+          <div class="column is-4">
+            <div class="box kpi-box" style="border-left: 5px solid #5B5F97;">
+              <p class="heading has-text-grey-light">GAS</p>
+              <p class="title has-text-white is-4">{{ consumosMes.gas || 0 }} kWh</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Fila de Gráficas y Notificaciones -->
+<div class="columns is-variable is-4" style="align-items: stretch;">
+  <!-- Columna Izquierda: Gráficas -->
+  <div class="column is-9">
+        
+        <!-- Gráfica Total -->
+        <div class="box mb-4 grafico-box">
+          <div class="grafico-container" style="height: 380px;">
+            <plotly-plot [data]="graficoTotal.data" [layout]="graficoTotal.layout" [useResizeHandler]="true"></plotly-plot>
+          </div>
+        </div>
+
+        <div class="columns is-variable is-4">
+          
+          <!-- Gráfica Consumo -->
+          <div class="column is-6">
+            <div class="box grafico-box">
+              <div class="grafico-container" style="height: 320px;">
+                <plotly-plot [data]="graficoConsumo.data" [layout]="graficoConsumo.layout" [useResizeHandler]="true"></plotly-plot>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Gráfica V. Unitario -->
+          <div class="column is-6">
+            <div class="box grafico-box">
+              <div class="grafico-container" style="height: 320px;">
+                <plotly-plot [data]="graficoUnitario.data" [layout]="graficoUnitario.layout" [useResizeHandler]="true"></plotly-plot>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Columna Derecha: Notificaciones -->
+      <div class="column is-3">
+        <div class="box grafico-box columna-alertas" style="overflow-y: auto;">
+          <h3 class="title is-5 has-text-white mb-4">Notificaciones</h3>
+          
+          <div *ngIf="alertas.length === 0" class="has-text-grey-light has-text-centered mt-5">
+            No hay notificaciones por ahora.
+          </div>
+
+          <div *ngFor="let a of alertas" class="notification is-dark mb-3 alerta-item" [ngClass]="{'alerta-subio': a.tipo === 'subio', 'alerta-bajo': a.tipo === 'bajo'}">
+            <p class="is-size-7 has-text-grey-light">{{ a.periodo_actual }} - {{ a.servicio | uppercase }}</p>
+            <p class="has-text-white mt-1">
+              <span [ngClass]="{'has-text-danger': a.tipo === 'subio', 'has-text-success': a.tipo === 'bajo'}">
+                {{ a.tipo === 'subio' ? '▲ Subió' : '▼ Bajó' }}
+              </span> 
+              ${{ a.diferencia | number }}
+            </p>
+            <p class="is-size-7 has-text-grey-lighter mt-1">De ${{ a.valor_anterior | number }} a ${{ a.valor_actual | number }}</p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>

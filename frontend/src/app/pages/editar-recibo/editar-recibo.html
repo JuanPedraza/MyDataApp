@@ -1,0 +1,91 @@
+<section class="section">
+  <div class="container">
+    <div class="columns is-centered">
+      <div class="column is-half">
+        
+        <div class="box" style="background: #2a2a2a; border-radius: 10px;">
+          <h1 class="title has-text-white mb-5">Editar Recibo</h1>
+
+          <div *ngIf="mensajeError" class="notification is-danger is-light">{{ mensajeError }}</div>
+          <div *ngIf="mensajeExito" class="notification is-success is-light">{{ mensajeExito }}</div>
+
+          <form (ngSubmit)="guardar()">
+            
+            <div class="field">
+              <label class="label has-text-white">Servicio</label>
+              <div class="control">
+                <div class="select is-fullwidth">
+                  <select [(ngModel)]="recibo.servicio" name="servicio">
+                    <option value="luz">Luz</option>
+                    <option value="agua">Agua</option>
+                    <option value="gas">Gas</option>
+                    <option value="internet">Internet</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <div class="field">
+              <label class="label has-text-white">Periodo (AAAA-MM)</label>
+              <div class="control">
+                <input class="input" type="month" [(ngModel)]="recibo.periodo" name="periodo" required>
+              </div>
+            </div>
+
+            <div class="field">
+              <label class="label has-text-white">Fecha de Corte</label>
+              <div class="control">
+                <input class="input" type="date" [(ngModel)]="recibo.fecha_corte" name="fecha_corte" required>
+              </div>
+            </div>
+
+            <!-- Ocultamos consumo y valor unitario si es internet -->
+            <div class="columns" *ngIf="recibo.servicio !== 'internet'">
+              <div class="column">
+                <div class="field">
+                  <label class="label has-text-white">Consumo</label>
+                  <div class="control">
+                    <input class="input" type="number" step="any" [(ngModel)]="recibo.consumo" name="consumo">
+                  </div>
+                </div>
+              </div>
+              <div class="column">
+                <div class="field">
+                  <label class="label has-text-white">Valor Unitario (Opcional)</label>
+                  <div class="control">
+                    <input class="input" type="number" step="any" [(ngModel)]="recibo.valor_unitario" name="valor_unitario">
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="field">
+              <label class="label has-text-white">Valor Total</label>
+              <div class="control">
+                <input class="input" type="number" step="any" [(ngModel)]="recibo.valor_total" name="valor_total" required>
+              </div>
+            </div>
+
+            <div class="field">
+              <label class="label has-text-white">Notas (Opcional)</label>
+              <div class="control">
+                <textarea class="textarea" [(ngModel)]="recibo.notas" name="notas"></textarea>
+              </div>
+            </div>
+
+            <div class="field is-grouped mt-5">
+              <div class="control">
+                <button type="submit" class="button is-primary is-fullwidth">Actualizar</button>
+              </div>
+              <div class="control">
+                <a routerLink="/dashboard" class="button is-light is-fullwidth">Cancelar</a>
+              </div>
+            </div>
+
+          </form>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</section>

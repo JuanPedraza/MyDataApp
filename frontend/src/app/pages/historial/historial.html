@@ -1,0 +1,95 @@
+<section class="section">
+  <div class="container">
+    
+    <div class="level mb-5">
+      <div class="level-left">
+        <div class="level-item">
+          <h1 class="title">Historial de Recibos</h1>
+        </div>
+      </div>
+      <div class="level-right">
+        <div class="level-item">
+          <a routerLink="/dashboard" class="button is-link is-light">Volver al Dashboard</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Filtros -->
+    <div class="box" style="background: #2a2a2a; border-radius: 10px;">
+      <div class="field is-grouped">
+        <div class="control is-expanded">
+          <div class="select is-fullwidth">
+            <select [(ngModel)]="filtroServicio" (change)="aplicarFiltro()">
+              <option value="">Todos los servicios</option>
+              <option value="luz">Luz</option>
+              <option value="agua">Agua</option>
+              <option value="gas">Gas</option>
+              <option value="internet">Internet</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tabla -->
+    <div class="box" style="background: #2a2a2a; border-radius: 10px; padding: 0;">
+      <div class="table-container">
+        <table class="table is-fullwidth is-striped is-hoverable" style="background: transparent; color: white;">
+                    <thead>
+            <tr>
+              <th style="color: #b5b5b5;">Servicio</th>
+              <th style="color: #b5b5b5;">Periodo</th>
+              <th style="color: #b5b5b5;">Corte</th>
+              <th style="color: #b5b5b5;">Consumo</th>
+              <th style="color: #b5b5b5;">V. Unitario</th>
+              <th style="color: #b5b5b5;">Total</th>
+              <!-- NUEVA COLUMNA: Solo se muestra si esAdmin es true -->
+              <th style="color: #b5b5b5;" *ngIf="esAdmin">Acciones</th> 
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let r of recibos">
+              <td class="is-capitalized">{{ r.servicio }}</td>
+              <td>{{ r.periodo }}</td>
+              <td>{{ r.fecha_corte }}</td>
+              <td>
+                <span *ngIf="r.consumo">{{ r.consumo }} {{ r.unidad }}</span>
+                <span *ngIf="!r.consumo">—</span>
+              </td>
+              <td>
+                <span *ngIf="r.valor_unitario">${{ r.valor_unitario | number }}</span>
+                <span *ngIf="!r.valor_unitario">—</span>
+              </td>
+              <td>${{ r.valor_total | number }}</td>
+              
+              <!-- NUEVOS BOTONES: Solo se muestran si esAdmin es true -->
+              <td *ngIf="esAdmin">
+                <div class="buttons are-small">
+                  <button class="button is-warning is-light" (click)="prepararEdicion(r)">Editar</button>
+                  <button class="button is-danger is-light" (click)="eliminarRecibo(r.id)">Borrar</button>
+                </div>
+              </td>
+            </tr>
+            
+            <!-- Si no hay datos, el mensaje debe ocupar todas las columnas -->
+            <tr *ngIf="recibos.length === 0">
+              <td [attr.colspan]="esAdmin ? 7 : 6" class="has-text-centered" style="color: #b5b5b5;">
+                No hay recibos registrados.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Paginación -->
+    <nav class="pagination is-centered" role="navigation" aria-label="pagination" *ngIf="total > limite">
+      <ul class="pagination-list">
+        <li *ngFor="let p of paginas">
+          <a class="pagination-link" [class.is-current]="p === paginaActual" (click)="cambiarPagina(p)">{{ p }}</a>
+        </li>
+      </ul>
+    </nav>
+
+  </div>
+</section>

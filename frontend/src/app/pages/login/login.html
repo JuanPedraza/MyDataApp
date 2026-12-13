@@ -1,0 +1,31 @@
+<div class="login-wrapper">
+  <div class="login-card">
+    <h2 class="title has-text-white has-text-centered mb-5">Iniciar Sesión</h2>
+    
+    <form (ngSubmit)="onSubmit()">
+      <div class="field">
+        <label class="label has-text-grey-lighter">Usuario</label>
+        <div class="control">
+          <input class="input" type="text" [(ngModel)]="username" name="username" required placeholder="Ingresa tu usuario">
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="label has-text-grey-lighter">Contraseña</label>
+        <div class="control">
+          <input class="input" type="password" [(ngModel)]="password" name="password" required placeholder="********">
+        </div>
+      </div>
+
+      <div *ngIf="errorMsg" class="notification is-danger is-light mt-4">{{ errorMsg }}</div>
+
+      <button type="submit" class="button is-fullwidth btn-primary mt-5">Entrar</button>
+    </form>
+
+    <div class="has-text-centered mt-5">
+      <a class="has-text-grey-light is-size-7" style="text-decoration: underline; cursor: pointer;" routerLink="/registro">
+        ¿No tienes cuenta? Regístrate aquí
+      </a>
+    </div>
+  </div>
+</div>

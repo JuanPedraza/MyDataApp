@@ -1,0 +1,47 @@
+/* Color base para todas las cajas */
+.kpi-box, .grafico-box {
+  background: #222531 !important; /* Un gris azulado muy elegante */
+  border-radius: 12px !important;
+  border: 1px solid rgba(255, 255, 255, 0.05); /* Borde sutil */
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2); /* Sombra suave */
+  overflow: hidden; /* Evita que las gráficas se salgan */
+}
+
+.grafico-box {
+  display: flex;
+  flex-direction: column;
+}
+
+.grafico-container {
+  position: relative;
+  width: 100%;
+}
+
+/* Panel de notificaciones */
+.columna-alertas {
+  height: 100%;
+  max-height: 720px; /* Ajustado para igualar la altura de las gráficas */
+  overflow-y: auto;
+}
+
+/* Scrollbar personalizada para el panel (se ve muy moderno) */
+.columna-alertas::-webkit-scrollbar {
+  width: 6px;
+}
+.columna-alertas::-webkit-scrollbar-track {
+  background: transparent;
+}
+.columna-alertas::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 10px;
+}
+
+/* Tarjetas de las notificaciones */
+.alerta-item {
+  border-left: 4px solid #B8B8D1;
+  background: #1a1c23 !important; /* Fondo un poco más oscuro que la caja */
+  padding: 1rem;
+  border-radius: 0 8px 8px 0; /* Bordes redondeados a la derecha */
+}
+.alerta-subio { border-left-color: #EC0B43; }
+.alerta-bajo { border-left-color: #27AE60; }
