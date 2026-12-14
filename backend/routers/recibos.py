@@ -8,6 +8,42 @@ from schemas import ReciboCreate, ReciboResponse, PaginatedRecibos
 
 router = APIRouter(prefix="/api/recibos", tags=["Recibos"])
 
+
+# --- FUNCIÓN AUXILIAR PARA RECALCULAR ALERTAS ---
+def recalcular_alertas_servicio(db: Session, servicio: str):
+    """
+    Borra todas las alertas de un servicio y las recalcula en orden cronológico.
+    Se llama después de crear, editar o borrar un recibo para mantener consistencia.
+    """
+    # 1. Borrar alertas existentes de este servicio
+    db.query(Alerta).filter(Alerta.servicio == servicio).delete()
+    
+    # 2. Traer todos los recibos del servicio, del más viejo al más nuevo
+    recibos = db.query(Recibo).filter(
+        Recibo.servicio == servicio
+    ).order_by(Recibo.periodo.asc()).all()
+    
+    # 3. Comparar cada recibo con el anterior
+    for i in range(1, len(recibos)):
+        actual = recibos[i]
+        anterior = recibos[i - 1]
+        
+        if actual.valor_total != anterior.valor_total:
+            diff = actual.valor_total - anterior.valor_total
+            tipo = "subio" if diff > 0 else "bajo"
+            nueva = Alerta(
+                servicio=servicio,
+                periodo_actual=actual.periodo,
+                valor_actual=actual.valor_total,
+                valor_anterior=anterior.valor_total,
+                diferencia=abs(diff),
+                tipo=tipo
+            )
+            db.add(nueva)
+    
+    db.commit()
+
+
 @router.get("/", response_model=PaginatedRecibos)
 def obtener_recibos(
     servicio: Optional[str] = None,
@@ -16,7 +52,7 @@ def obtener_recibos(
     page: int = Query(1, ge=1),
     limit: int = Query(10, ge=1, le=100),
     db: Session = Depends(get_db),
-    current_user: Usuario = Depends(get_current_user) # Cualquier usuario logueado puede leer
+    current_user: Usuario = Depends(get_current_user)
 ):
     query = db.query(Recibo)
     
@@ -37,6 +73,7 @@ def obtener_recibos(
         "data": recibos
     }
 
+
 @router.get("/{id}", response_model=ReciboResponse)
 def obtener_recibo(
     id: int, 
@@ -48,16 +85,15 @@ def obtener_recibo(
         raise HTTPException(status_code=404, detail="Recibo no encontrado")
     return recibo
 
+
 @router.post("/", response_model=ReciboResponse, status_code=201)
 def crear_recibo(
     recibo_in: ReciboCreate, 
     db: Session = Depends(get_db),
     current_user: Usuario = Depends(get_current_admin)
 ):
-    unidad = UNIDADES.get(recibo_in.servicio)
-    if not unidad:
-        raise HTTPException(status_code=400, detail="Servicio no válido")
-
+    unidad = UNIDADES[recibo_in.servicio]
+    
     consumo = recibo_in.consumo
     valor_unitario = recibo_in.valor_unitario
 
@@ -67,29 +103,6 @@ def crear_recibo(
     elif valor_unitario in (None, 0) and consumo and consumo > 0:
         valor_unitario = round(recibo_in.valor_total / consumo, 2)
 
-    # --- LÓGICA DE ALERTAS ---
-    # 1. Buscamos el último recibo registrado de este mismo servicio (antes de guardar el nuevo)
-    ultimo_recibo = db.query(Recibo).filter(
-        Recibo.servicio == recibo_in.servicio
-    ).order_by(Recibo.periodo.desc()).first()
-
-    # 2. Si existe, comparamos
-    if ultimo_recibo and ultimo_recibo.valor_total != recibo_in.valor_total:
-        diferencia = recibo_in.valor_total - ultimo_recibo.valor_total
-        tipo = "subio" if diferencia > 0 else "bajo"
-        
-        # Creamos el registro de la alerta
-        nueva_alerta = Alerta(
-            servicio=recibo_in.servicio,
-            periodo_actual=recibo_in.periodo,
-            valor_actual=recibo_in.valor_total,
-            valor_anterior=ultimo_recibo.valor_total,
-            diferencia=abs(diferencia), # Guardamos la diferencia en positivo
-            tipo=tipo
-        )
-        db.add(nueva_alerta)
-
-    # --- GUARDAR RECIBO ---
     nuevo_recibo = Recibo(
         servicio=recibo_in.servicio,
         periodo=recibo_in.periodo,
@@ -104,23 +117,25 @@ def crear_recibo(
     db.add(nuevo_recibo)
     db.commit()
     db.refresh(nuevo_recibo)
+    
+    # Recalculamos alertas del servicio
+    recalcular_alertas_servicio(db, recibo_in.servicio)
+    
     return nuevo_recibo
+
 
 @router.put("/{id}", response_model=ReciboResponse)
 def actualizar_recibo(
     id: int, 
     recibo_in: ReciboCreate, 
     db: Session = Depends(get_db),
-    current_user: Usuario = Depends(get_current_admin) # SOLO ADMIN
+    current_user: Usuario = Depends(get_current_admin)
 ):
     recibo = db.query(Recibo).filter(Recibo.id == id).first()
     if not recibo:
         raise HTTPException(status_code=404, detail="Recibo no encontrado")
 
-    unidad = UNIDADES.get(recibo_in.servicio)
-    if not unidad:
-        raise HTTPException(status_code=400, detail="Servicio no válido")
-
+    unidad = UNIDADES[recibo_in.servicio]
     consumo = recibo_in.consumo
     valor_unitario = recibo_in.valor_unitario
 
@@ -129,6 +144,8 @@ def actualizar_recibo(
         valor_unitario = None
     elif valor_unitario in (None, 0) and consumo and consumo > 0:
         valor_unitario = round(recibo_in.valor_total / consumo, 2)
+
+    servicio_viejo = recibo.servicio
 
     recibo.servicio = recibo_in.servicio
     recibo.periodo = recibo_in.periodo
@@ -141,18 +158,30 @@ def actualizar_recibo(
 
     db.commit()
     db.refresh(recibo)
+    
+    # Recalculamos alertas del servicio actual y del viejo
+    recalcular_alertas_servicio(db, recibo_in.servicio)
+    if servicio_viejo != recibo_in.servicio:
+        recalcular_alertas_servicio(db, servicio_viejo)
+        
     return recibo
+
 
 @router.delete("/{id}", status_code=204)
 def borrar_recibo(
     id: int, 
     db: Session = Depends(get_db),
-    current_user: Usuario = Depends(get_current_admin) # SOLO ADMIN
+    current_user: Usuario = Depends(get_current_admin)
 ):
     recibo = db.query(Recibo).filter(Recibo.id == id).first()
     if not recibo:
         raise HTTPException(status_code=404, detail="Recibo no encontrado")
     
+    servicio = recibo.servicio
     db.delete(recibo)
     db.commit()
+    
+    # Recalculamos alertas del servicio después de borrar
+    recalcular_alertas_servicio(db, servicio)
+    
     return None

@@ -1,6 +1,7 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, field_validator
 from datetime import datetime, date
-from typing import Optional, List
+from typing import Optional, List, Literal
+import re
 
 # --- Esquemas de Usuario ---
 class UsuarioBase(BaseModel):
@@ -29,13 +30,20 @@ class TokenData(BaseModel):
 
 # --- Esquemas de Recibo ---
 class ReciboBase(BaseModel):
-    servicio: str
+    servicio: Literal["luz", "agua", "gas", "internet"]  # <-- Validación estricta
     periodo: str
     fecha_corte: date
     consumo: Optional[float] = None
     valor_unitario: Optional[float] = None
     valor_total: float
     notas: Optional[str] = None
+
+    @field_validator("periodo")
+    @classmethod
+    def validar_periodo(cls, v):
+        if not re.match(r"^\d{4}-(0[1-9]|1[0-2])$", v):
+            raise ValueError("El periodo debe tener el formato YYYY-MM (ej. 2026-12)")
+        return v
 
 class ReciboCreate(ReciboBase):
     pass 
@@ -55,7 +63,7 @@ class PaginatedRecibos(BaseModel):
     limit: int
     data: List[ReciboResponse]
 
-    # --- Esquemas de Alerta ---
+# --- Esquemas de Alerta ---
 class AlertaResponse(BaseModel):
     id: int
     servicio: str
