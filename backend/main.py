@@ -1,11 +1,19 @@
+from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from database import Base, engine
 import models
-from routers import auth, recibos, alertas
+from routers import auth, recibos, alertas, estadisticas
 
-app = FastAPI(title="Recibos API", version="0.1.0")
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    # Al arrancar: crea las tablas que no existan
+    Base.metadata.create_all(bind=engine)
+    yield
+    # Al apagar: nada que hacer por ahora
+
+app = FastAPI(title="Recibos API", version="0.1.0", lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,
@@ -15,13 +23,10 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-@app.on_event("startup")
-def on_startup():
-    Base.metadata.create_all(bind=engine)
-
 app.include_router(auth.router)
 app.include_router(recibos.router)
 app.include_router(alertas.router)
+app.include_router(estadisticas.router)
 
 @app.get("/api/health")
 def health():

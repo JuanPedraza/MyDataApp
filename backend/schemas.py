@@ -76,3 +76,32 @@ class AlertaResponse(BaseModel):
 
     class Config:
         from_attributes = True
+
+# --- Esquemas de Estadísticas del Dashboard ---
+class KPIs(BaseModel):
+    periodo_actual: str
+    total_mes_actual: float
+    consumos_mes: dict[str, Optional[float]]
+
+class SerieBarra(BaseModel):
+    servicio: str
+    valores: List[float]
+
+class GraficoBarras(BaseModel):
+    meses: List[str]
+    series: List[SerieBarra]
+
+class SerieLinea(BaseModel):
+    servicio: str
+    valores: List[Optional[float]]
+
+class GraficoLinea(BaseModel):
+    meses: List[str]
+    series: List[SerieLinea]
+
+class DashboardEstadisticas(BaseModel):
+    kpis: KPIs
+    grafico_total: GraficoBarras
+    grafico_consumo: GraficoLinea
+    grafico_unitario: GraficoLinea
+    alertas: List[AlertaResponse]

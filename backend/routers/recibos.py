@@ -43,6 +43,20 @@ def recalcular_alertas_servicio(db: Session, servicio: str):
     
     db.commit()
 
+def normalizar_recibo(recibo_in: ReciboCreate):
+    """Calcula unidad, consumo y valor_unitario según las reglas de negocio."""
+    unidad = UNIDADES[recibo_in.servicio]
+    consumo = recibo_in.consumo
+    valor_unitario = recibo_in.valor_unitario
+    
+    if recibo_in.servicio == "internet":
+        consumo = None
+        valor_unitario = None
+    elif valor_unitario in (None, 0) and consumo and consumo > 0:
+        valor_unitario = round(recibo_in.valor_total / consumo, 2)
+    
+    return unidad, consumo, valor_unitario
+
 
 @router.get("/", response_model=PaginatedRecibos)
 def obtener_recibos(
@@ -92,16 +106,7 @@ def crear_recibo(
     db: Session = Depends(get_db),
     current_user: Usuario = Depends(get_current_admin)
 ):
-    unidad = UNIDADES[recibo_in.servicio]
-    
-    consumo = recibo_in.consumo
-    valor_unitario = recibo_in.valor_unitario
-
-    if recibo_in.servicio == "internet":
-        consumo = None
-        valor_unitario = None
-    elif valor_unitario in (None, 0) and consumo and consumo > 0:
-        valor_unitario = round(recibo_in.valor_total / consumo, 2)
+    unidad, consumo, valor_unitario = normalizar_recibo(recibo_in)
 
     nuevo_recibo = Recibo(
         servicio=recibo_in.servicio,
@@ -135,15 +140,7 @@ def actualizar_recibo(
     if not recibo:
         raise HTTPException(status_code=404, detail="Recibo no encontrado")
 
-    unidad = UNIDADES[recibo_in.servicio]
-    consumo = recibo_in.consumo
-    valor_unitario = recibo_in.valor_unitario
-
-    if recibo_in.servicio == "internet":
-        consumo = None
-        valor_unitario = None
-    elif valor_unitario in (None, 0) and consumo and consumo > 0:
-        valor_unitario = round(recibo_in.valor_total / consumo, 2)
+    unidad, consumo, valor_unitario = normalizar_recibo(recibo_in)
 
     servicio_viejo = recibo.servicio
 

@@ -37,4 +37,8 @@ export class ReciboService {
     return this.http.delete<any>(`${this.apiUrl}/${id}`);
   }
 
+  getEstadisticasDashboard(): Observable<any> {
+  return this.http.get<any>(`${environment.apiUrl}/estadisticas/dashboard`);
+}
+
 }
