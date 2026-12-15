@@ -1,5 +1,12 @@
 <section class="section">
   <div class="container is-fluid">
+
+    <div *ngIf="cargando" class="has-text-centered" style="padding: 4rem;">
+      <span class="button is-loading is-large is-white is-rounded"></span>
+      <p class="has-text-grey-light mt-3">Cargando estadísticas...</p>
+    </div>
+
+    <ng-container *ngIf="!cargando">
     
     <!-- Encabezado -->
     <div class="level mb-5">
@@ -116,5 +123,6 @@
       </div>
 
     </div>
+  </ng-container>
   </div>
 </section>

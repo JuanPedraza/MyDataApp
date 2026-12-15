@@ -1,10 +1,10 @@
-import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Router, RouterModule } from '@angular/router';
+import { RouterModule, Router } from '@angular/router';
 import { ReciboService } from '../../services/recibo.service';
 import { AuthService } from '../../services/auth.service';
-
+import { NotificacionService } from '../../services/notificacion';
 
 @Component({
   selector: 'app-historial',
@@ -14,19 +14,19 @@ import { AuthService } from '../../services/auth.service';
   styleUrl: './historial.css'
 })
 export class HistorialComponent implements OnInit {
+  private reciboService = inject(ReciboService);
+  private authService = inject(AuthService);
+  private router = inject(Router);
+  private cdr = inject(ChangeDetectorRef);
+  private notificacionService = inject(NotificacionService);
+
   recibos: any[] = [];
   total: number = 0;
   paginaActual: number = 1;
   limite: number = 10;
   filtroServicio: string = '';
   esAdmin: boolean = false;
-
-  constructor(
-    private reciboService: ReciboService,
-    private authService: AuthService,
-    private cdr: ChangeDetectorRef,
-    private router: Router
-  ) {}
+  cargando: boolean = true;
 
   ngOnInit() {
     this.esAdmin = this.authService.isAdmin();
@@ -34,6 +34,7 @@ export class HistorialComponent implements OnInit {
   }
 
   cargarRecibos() {
+    this.cargando = true;
     const filtros = {
       servicio: this.filtroServicio,
       page: this.paginaActual,
@@ -44,11 +45,13 @@ export class HistorialComponent implements OnInit {
       next: (res) => {
         this.recibos = res.data;
         this.total = res.total;
+        this.cargando = false;
         this.cdr.detectChanges();
       },
-            error: (err) => {
+      error: (err) => {
         console.error('Error al cargar historial', err);
-        alert('⚠️ No se pudo conectar con el servidor. Verifica que FastAPI esté corriendo.');
+        this.cargando = false;
+        this.notificacionService.mostrar('No se pudo conectar con el servidor', 'is-danger');
       }
     });
   }
@@ -59,11 +62,10 @@ export class HistorialComponent implements OnInit {
   }
 
   aplicarFiltro() {
-    this.paginaActual = 1; // Reiniciar a la primera página al filtrar
+    this.paginaActual = 1;
     this.cargarRecibos();
   }
 
-  // Para generar el arreglo de páginas en el HTML
   get paginas(): number[] {
     const totalPaginas = Math.ceil(this.total / this.limite);
     return Array.from({ length: totalPaginas }, (_, i) => i + 1);
@@ -73,15 +75,17 @@ export class HistorialComponent implements OnInit {
     if (confirm('¿Estás seguro de eliminar este recibo? Esta acción no se puede deshacer.')) {
       this.reciboService.borrarRecibo(id).subscribe({
         next: () => {
-          this.cargarRecibos(); // Recargar la tabla
+          this.notificacionService.mostrar('Recibo eliminado con éxito', 'is-success');
+          this.cargarRecibos();
         },
-        error: (err) => alert('Error al borrar el recibo')
+        error: () => {
+          this.notificacionService.mostrar('Error al borrar el recibo', 'is-danger');
+        }
       });
     }
   }
 
   prepararEdicion(recibo: any) {
-    // Navegar al formulario de edición pasando el ID
     this.router.navigate(['/editar-recibo', recibo.id]);
   }
 }

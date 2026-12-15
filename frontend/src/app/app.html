@@ -1,7 +1,16 @@
 <div style="display: flex; flex-direction: column; min-height: 100vh; background-color: #121212;">
-  <!-- Añadimos padding-bottom: 2rem para dar un respiro antes del footer -->
   <div style="flex: 1 0 auto; padding-bottom: 2rem;">
     <router-outlet></router-outlet>
   </div>
   <app-footer style="flex-shrink: 0;"></app-footer>
+</div>
+
+<!-- Contenedor de toasts fijos en la esquina superior derecha -->
+<div style="position: fixed; top: 1rem; right: 1rem; z-index: 9999; width: 320px;">
+  <div *ngFor="let n of notificaciones$ | async" 
+       class="notification {{ n.tipo }} is-light mb-2" 
+       style="border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.3); cursor: pointer;"
+       (click)="cerrarNotificacion(n.id)">
+    {{ n.mensaje }}
+  </div>
 </div>

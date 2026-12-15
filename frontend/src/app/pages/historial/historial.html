@@ -1,5 +1,12 @@
 <section class="section">
   <div class="container">
+    <!-- Spinner de carga -->
+    <div *ngIf="cargando" class="has-text-centered" style="padding: 4rem;">
+      <span class="button is-loading is-large is-white is-rounded"></span>
+      <p class="has-text-grey-light mt-3">Cargando recibos...</p>
+    </div>
+
+    <ng-container *ngIf="!cargando">
     
     <div class="level mb-5">
       <div class="level-left">
@@ -91,5 +98,6 @@
       </ul>
     </nav>
 
+  </ng-container>
   </div>
 </section>
