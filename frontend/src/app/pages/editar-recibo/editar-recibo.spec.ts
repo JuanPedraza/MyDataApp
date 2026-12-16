@@ -1,21 +1,27 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { EditarRecibo } from './editar-recibo';
+import { TestBed } from '@angular/core/testing';
+import { EditarReciboComponent } from './editar-recibo';
+import { provideHttpClient } from '@angular/common/http';
+import { provideRouter } from '@angular/router';
+import { ActivatedRoute } from '@angular/router';
+import { of } from 'rxjs';
 
-describe('EditarRecibo', () => {
-  let component: EditarRecibo;
-  let fixture: ComponentFixture<EditarRecibo>;
-
+describe('EditarReciboComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [EditarRecibo],
+      imports: [EditarReciboComponent],
+      providers: [
+        provideHttpClient(),
+        provideRouter([]),
+        {
+          provide: ActivatedRoute,
+          useValue: { paramMap: of({ get: () => '1' }) },
+        },
+      ],
     }).compileComponents();
-
-    fixture = TestBed.createComponent(EditarRecibo);
-    component = fixture.componentInstance;
-    await fixture.whenStable();
   });
 
   it('should create', () => {
-    expect(component).toBeTruthy();
+    const fixture = TestBed.createComponent(EditarReciboComponent);
+    expect(fixture.componentInstance).toBeTruthy();
   });
 });

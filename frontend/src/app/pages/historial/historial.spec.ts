@@ -1,21 +1,18 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { Historial } from './historial';
+import { TestBed } from '@angular/core/testing';
+import { HistorialComponent } from './historial';
+import { provideHttpClient } from '@angular/common/http';
+import { provideRouter } from '@angular/router';
 
-describe('Historial', () => {
-  let component: Historial;
-  let fixture: ComponentFixture<Historial>;
-
+describe('HistorialComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [Historial],
+      imports: [HistorialComponent],
+      providers: [provideHttpClient(), provideRouter([])],
     }).compileComponents();
-
-    fixture = TestBed.createComponent(Historial);
-    component = fixture.componentInstance;
-    await fixture.whenStable();
   });
 
   it('should create', () => {
-    expect(component).toBeTruthy();
+    const fixture = TestBed.createComponent(HistorialComponent);
+    expect(fixture.componentInstance).toBeTruthy();
   });
 });

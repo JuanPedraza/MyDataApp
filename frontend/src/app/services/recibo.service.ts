@@ -17,11 +17,17 @@ export class ReciboService {
       if (filtros.servicio) params = params.set('servicio', filtros.servicio);
       if (filtros.desde) params = params.set('desde', filtros.desde);
       if (filtros.hasta) params = params.set('hasta', filtros.hasta);
+      if (filtros.page) params = params.set('page', filtros.page);
+      if (filtros.limit) params = params.set('limit', filtros.limit);
     }
     return this.http.get<any>(this.apiUrl + '/', { params });
   }
 
-    obtenerReciboPorId(id: number): Observable<any> {
+  getEstadisticasDashboard(): Observable<any> {
+    return this.http.get<any>(`${environment.apiUrl}/estadisticas/dashboard`);
+  }
+
+  obtenerReciboPorId(id: number): Observable<any> {
     return this.http.get<any>(`${this.apiUrl}/${id}`);
   }
 
@@ -29,16 +35,11 @@ export class ReciboService {
     return this.http.post<any>(this.apiUrl + '/', recibo);
   }
 
-    actualizarRecibo(id: number, recibo: any): Observable<any> {
+  actualizarRecibo(id: number, recibo: any): Observable<any> {
     return this.http.put<any>(`${this.apiUrl}/${id}`, recibo);
   }
 
   borrarRecibo(id: number): Observable<any> {
     return this.http.delete<any>(`${this.apiUrl}/${id}`);
   }
-
-  getEstadisticasDashboard(): Observable<any> {
-  return this.http.get<any>(`${environment.apiUrl}/estadisticas/dashboard`);
-}
-
 }

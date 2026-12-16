@@ -5,6 +5,7 @@ import { RouterModule, Router } from '@angular/router';
 import { ReciboService } from '../../services/recibo.service';
 import { AuthService } from '../../services/auth.service';
 import { NotificacionService } from '../../services/notificacion';
+import { mensajeDeError } from '../../utils/api-errors';
 
 @Component({
   selector: 'app-historial',
@@ -21,12 +22,12 @@ export class HistorialComponent implements OnInit {
   private notificacionService = inject(NotificacionService);
 
   recibos: any[] = [];
-  total: number = 0;
-  paginaActual: number = 1;
-  limite: number = 10;
-  filtroServicio: string = '';
-  esAdmin: boolean = false;
-  cargando: boolean = true;
+  total = 0;
+  paginaActual = 1;
+  limite = 10;
+  filtroServicio = '';
+  esAdmin = false;
+  cargando = true;
 
   ngOnInit() {
     this.esAdmin = this.authService.isAdmin();
@@ -49,9 +50,8 @@ export class HistorialComponent implements OnInit {
         this.cdr.detectChanges();
       },
       error: (err) => {
-        console.error('Error al cargar historial', err);
         this.cargando = false;
-        this.notificacionService.mostrar('No se pudo conectar con el servidor', 'is-danger');
+        this.notificacionService.mostrar(mensajeDeError(err), 'is-danger');
       }
     });
   }
@@ -78,8 +78,8 @@ export class HistorialComponent implements OnInit {
           this.notificacionService.mostrar('Recibo eliminado con éxito', 'is-success');
           this.cargarRecibos();
         },
-        error: () => {
-          this.notificacionService.mostrar('Error al borrar el recibo', 'is-danger');
+        error: (err) => {
+          this.notificacionService.mostrar(mensajeDeError(err), 'is-danger');
         }
       });
     }

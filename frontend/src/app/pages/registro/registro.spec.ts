@@ -1,21 +1,18 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { Registro } from './registro';
+import { TestBed } from '@angular/core/testing';
+import { RegistroComponent } from './registro';
+import { provideHttpClient } from '@angular/common/http';
+import { provideRouter } from '@angular/router';
 
-describe('Registro', () => {
-  let component: Registro;
-  let fixture: ComponentFixture<Registro>;
-
+describe('RegistroComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [Registro],
+      imports: [RegistroComponent],
+      providers: [provideHttpClient(), provideRouter([])],
     }).compileComponents();
-
-    fixture = TestBed.createComponent(Registro);
-    component = fixture.componentInstance;
-    await fixture.whenStable();
   });
 
   it('should create', () => {
-    expect(component).toBeTruthy();
+    const fixture = TestBed.createComponent(RegistroComponent);
+    expect(fixture.componentInstance).toBeTruthy();
   });
 });

@@ -14,12 +14,17 @@ backend/instance/
 # ENTORNOS VIRTUALES (PYTHON)
 # ==========================================
 backend/venv/
+backend/.venv
 venv/
+.venv/
 venv_fastapi/
 __pycache__/
 *.pyc
 *.pyo
 *.pyd
+
+venv/
+.venv/
 
 # ==========================================
 # DEPENDENCIAS Y COMPILADOS (ANGULAR)

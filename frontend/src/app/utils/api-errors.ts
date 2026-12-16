@@ -1,34 +1,28 @@
-/**
- * Utilidades para mostrar errores del API de forma legible al usuario.
- */
+export function mensajeDeError(error: any): string {
+  if (!error) return 'Ocurrió un error inesperado.';
 
-/**
- * Extrae el mensaje de error de una respuesta HTTP de FastAPI.
- * - Los HTTPException devuelven `detail` como texto.
- * - Los errores de validación de Pydantic (422) devuelven `detail` como
- *   un arreglo de objetos {loc, msg, type}; los convertimos a una lista legible.
- */
-export function mensajeDeError(err: any, mensajePorDefecto: string): string {
-  const detail = err?.error?.detail;
+  // Sin conexión con el backend
+  if (error.status === 0) {
+    return 'No se pudo conectar con el servidor. Verifica que el backend esté corriendo.';
+  }
 
-  if (typeof detail === 'string' && detail.length > 0) {
+  const detail = error?.error?.detail;
+
+  // detail puede ser string o lista de errores de validación (422)
+  if (typeof detail === 'string') {
     return detail;
   }
 
   if (Array.isArray(detail) && detail.length > 0) {
-    const mensajes = detail.map((e: any) => {
-      const campo = Array.isArray(e.loc) ? e.loc.filter((p: any) => p !== 'body').join('.') : '';
-      const texto = typeof e.msg === 'string'
-        ? e.msg.replace(/^Value error, /, '').replace(/String should match pattern.*/i, 'tiene un formato inválido')
-        : 'valor inválido';
-      return campo ? `${campo}: ${texto}` : texto;
-    });
-    return mensajes.join('. ');
+    const primero = detail[0];
+    const loc = Array.isArray(primero?.loc) ? primero.loc.filter((x: any) => x !== 'body').join('.') : '';
+    const msg = primero?.msg || 'Datos inválidos';
+    return loc ? `${loc}: ${msg}` : msg;
   }
 
-  if (err?.status === 0) {
-    return 'No se pudo conectar con el servidor. Verifica que el backend esté corriendo.';
-  }
+  if (error.status === 401) return 'Usuario o contraseña incorrectos.';
+  if (error.status === 403) return 'No tienes permisos para esta acción.';
+  if (error.status === 429) return 'Demasiados intentos. Intenta más tarde.';
 
-  return mensajePorDefecto;
+  return error?.message || 'Ocurrió un error inesperado.';
 }

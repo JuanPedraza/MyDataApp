@@ -1,22 +1,24 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
+import { mensajeDeError } from '../../utils/api-errors';
 
 @Component({
   selector: 'app-login',
   standalone: true,
   imports: [CommonModule, FormsModule, RouterModule],
-  templateUrl: './login.html', // <-- Nombre nuevo
-  styleUrl: './login.css'      // <-- Nombre nuevo
+  templateUrl: './login.html',
+  styleUrl: './login.css'
 })
 export class LoginComponent {
+  private authService = inject(AuthService);
+  private router = inject(Router);
+
   username = '';
   password = '';
   errorMsg = '';
-
-  constructor(private authService: AuthService, private router: Router) {}
 
   onSubmit() {
     this.errorMsg = '';
@@ -25,7 +27,7 @@ export class LoginComponent {
         this.router.navigate(['/dashboard']);
       },
       error: (err) => {
-        this.errorMsg = 'Usuario o contraseña incorrectos';
+        this.errorMsg = mensajeDeError(err);
       }
     });
   }

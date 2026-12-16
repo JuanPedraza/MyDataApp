@@ -1,8 +1,9 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterModule, ActivatedRoute } from '@angular/router';
 import { ReciboService } from '../../services/recibo.service';
+import { mensajeDeError } from '../../utils/api-errors';
 
 @Component({
   selector: 'app-editar-recibo',
@@ -12,7 +13,11 @@ import { ReciboService } from '../../services/recibo.service';
   styleUrl: './editar-recibo.css'
 })
 export class EditarReciboComponent implements OnInit {
-  idRecibo: number = 0;
+  private reciboService = inject(ReciboService);
+  private router = inject(Router);
+  private route = inject(ActivatedRoute);
+
+  idRecibo = 0;
   recibo: any = {
     servicio: 'luz',
     periodo: '',
@@ -22,36 +27,27 @@ export class EditarReciboComponent implements OnInit {
     valor_total: null,
     notas: ''
   };
-  
+
   mensajeError = '';
   mensajeExito = '';
 
-  constructor(
-    private reciboService: ReciboService, 
-    private router: Router,
-    private route: ActivatedRoute
-  ) {}
-
   ngOnInit() {
-    // Obtener el ID de la URL
     this.route.paramMap.subscribe(params => {
       this.idRecibo = Number(params.get('id'));
       this.cargarRecibo();
     });
   }
 
-    cargarRecibo() {
+  cargarRecibo() {
     this.reciboService.obtenerReciboPorId(this.idRecibo).subscribe({
       next: (res) => {
-        // Formateamos la fecha para que el input type="date" la acepte (YYYY-MM-DD)
-        this.recibo = { 
+        this.recibo = {
           ...res,
-          fecha_corte: res.fecha_corte.split('T')[0] 
+          fecha_corte: res.fecha_corte.split('T')[0]
         };
       },
       error: (err) => {
-        console.error('Error al cargar el recibo', err);
-        this.mensajeError = 'No se pudo cargar el recibo.';
+        this.mensajeError = mensajeDeError(err);
       }
     });
   }
@@ -68,7 +64,7 @@ export class EditarReciboComponent implements OnInit {
         setTimeout(() => this.router.navigate(['/historial']), 1500);
       },
       error: (err) => {
-        this.mensajeError = 'Error al actualizar. Verifica tus permisos.';
+        this.mensajeError = mensajeDeError(err);
       }
     });
   }

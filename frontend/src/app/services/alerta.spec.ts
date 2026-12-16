@@ -1,12 +1,15 @@
 import { TestBed } from '@angular/core/testing';
-import { Alerta } from './alerta';
+import { AlertaService } from './alerta';
+import { provideHttpClient } from '@angular/common/http';
 
-describe('Alerta', () => {
-  let service: Alerta;
+describe('AlertaService', () => {
+  let service: AlertaService;
 
   beforeEach(() => {
-    TestBed.configureTestingModule({});
-    service = TestBed.inject(Alerta);
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient()],
+    });
+    service = TestBed.inject(AlertaService);
   });
 
   it('should be created', () => {

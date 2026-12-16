@@ -1,8 +1,9 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
+import { mensajeDeError } from '../../utils/api-errors';
 
 @Component({
   selector: 'app-registro',
@@ -12,19 +13,19 @@ import { AuthService } from '../../services/auth.service';
   styleUrl: './registro.css'
 })
 export class RegistroComponent {
+  private authService = inject(AuthService);
+  private router = inject(Router);
+
   username = '';
   password = '';
   confirmPassword = '';
   mensajeError = '';
   mensajeExito = '';
 
-  constructor(private authService: AuthService, private router: Router) {}
-
   registrar() {
     this.mensajeError = '';
     this.mensajeExito = '';
 
-    // Validaciones
     if (!this.username || !this.password) {
       this.mensajeError = 'Por favor, llena todos los campos.';
       return;
@@ -36,13 +37,12 @@ export class RegistroComponent {
     }
 
     this.authService.registrar(this.username, this.password).subscribe({
-      next: (res) => {
+      next: () => {
         this.mensajeExito = '¡Cuenta creada con éxito! Redirigiendo al login...';
         setTimeout(() => this.router.navigate(['/login']), 2000);
       },
       error: (err) => {
-        // Si el backend responde con un error (ej. el usuario ya existe)
-        this.mensajeError = err.error.detail || 'Error al crear la cuenta.';
+        this.mensajeError = mensajeDeError(err);
       }
     });
   }

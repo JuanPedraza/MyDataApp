@@ -1,14 +1,14 @@
-from pydantic import BaseModel, field_validator
+from pydantic import BaseModel, Field, field_validator
 from datetime import datetime, date
 from typing import Optional, List, Literal
 import re
 
 # --- Esquemas de Usuario ---
 class UsuarioBase(BaseModel):
-    username: str
+    username: str = Field(min_length=3, max_length=50)
 
 class UsuarioCreate(UsuarioBase):
-    password: str
+    password: str = Field(min_length=8, max_length=72)
 
 class UsuarioResponse(UsuarioBase):
     id: int
@@ -30,13 +30,13 @@ class TokenData(BaseModel):
 
 # --- Esquemas de Recibo ---
 class ReciboBase(BaseModel):
-    servicio: Literal["luz", "agua", "gas", "internet"]  # <-- Validación estricta
+    servicio: Literal["luz", "agua", "gas", "internet"]
     periodo: str
     fecha_corte: date
-    consumo: Optional[float] = None
-    valor_unitario: Optional[float] = None
-    valor_total: float
-    notas: Optional[str] = None
+    consumo: Optional[float] = Field(default=None, ge=0)
+    valor_unitario: Optional[float] = Field(default=None, ge=0)
+    valor_total: float = Field(ge=0)
+    notas: Optional[str] = Field(default=None, max_length=500)
 
     @field_validator("periodo")
     @classmethod

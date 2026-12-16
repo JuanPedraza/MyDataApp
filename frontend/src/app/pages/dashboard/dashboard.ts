@@ -5,6 +5,7 @@ import { RouterModule, Router } from '@angular/router';
 import { ReciboService } from '../../services/recibo.service';
 import { AuthService } from '../../services/auth.service';
 import { NotificacionService } from '../../services/notificacion';
+import { mensajeDeError } from '../../utils/api-errors';
 
 @Component({
   selector: 'app-dashboard',
@@ -20,18 +21,18 @@ export class DashboardComponent implements OnInit {
   private cdr = inject(ChangeDetectorRef);
   private notificacionService = inject(NotificacionService);
 
-  esAdmin: boolean = false;
-  nombreUsuario: string = '';
-  cargando: boolean = true;
-  
-  totalMesActual: number = 0;
-  periodoActual: string = '';
+  esAdmin = false;
+  nombreUsuario = '';
+  cargando = true;
+
+  totalMesActual = 0;
+  periodoActual = '';
   consumosMes: any = { luz: 0, agua: 0, gas: 0 };
 
   graficoTotal: any = { data: [], layout: {} };
   graficoConsumo: any = { data: [], layout: {} };
   graficoUnitario: any = { data: [], layout: {} };
-  
+
   alertas: any[] = [];
 
   ngOnInit() {
@@ -49,9 +50,8 @@ export class DashboardComponent implements OnInit {
         this.cdr.detectChanges();
       },
       error: (err) => {
-        console.error('Error al cargar estadísticas', err);
         this.cargando = false;
-        this.notificacionService.mostrar('No se pudo conectar con el servidor', 'is-danger');
+        this.notificacionService.mostrar(mensajeDeError(err), 'is-danger');
       }
     });
   }

@@ -1,21 +1,18 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { NuevoRecibo } from './nuevo-recibo';
+import { TestBed } from '@angular/core/testing';
+import { NuevoReciboComponent } from './nuevo-recibo';
+import { provideHttpClient } from '@angular/common/http';
+import { provideRouter } from '@angular/router';
 
-describe('NuevoRecibo', () => {
-  let component: NuevoRecibo;
-  let fixture: ComponentFixture<NuevoRecibo>;
-
+describe('NuevoReciboComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [NuevoRecibo],
+      imports: [NuevoReciboComponent],
+      providers: [provideHttpClient(), provideRouter([])],
     }).compileComponents();
-
-    fixture = TestBed.createComponent(NuevoRecibo);
-    component = fixture.componentInstance;
-    await fixture.whenStable();
   });
 
   it('should create', () => {
-    expect(component).toBeTruthy();
+    const fixture = TestBed.createComponent(NuevoReciboComponent);
+    expect(fixture.componentInstance).toBeTruthy();
   });
 });
